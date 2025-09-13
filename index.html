@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Farm Records - Mobile App</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
+</head>
+<body>
+    <!-- Main App Container -->
+    <div id="app" class="app">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="header-title">🌾 Farm Records</h1>
+            <button class="header-btn" id="addBtn">+</button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard -->
+            <section id="dashboard" class="section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalFarms">0</div>
+                        <div class="stat-label">Farms</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalCrops">0</div>
+                        <div class="stat-label">Crops</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalApplications">0</div>
+                        <div class="stat-label">Applications</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="thisMonthApps">0</div>
+                        <div class="stat-label">This Month</div>
+                    </div>
+                </div>
+
+                <div class="recent-section">
+                    <h3>Recent Applications</h3>
+                    <div id="recentApplications" class="application-list">
+                        <div class="empty-state">
+                            <p>No applications yet. Add your first farm and crop to get started!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Applications -->
+            <section id="applications" class="section">
+                <div class="section-header">
+                    <h2>Applications</h2>
+                    <select id="applicationFilter" class="filter-select">
+                        <option value="all">All Applications</option>
+                        <option value="thisWeek">This Week</option>
+                        <option value="thisMonth">This Month</option>
+                    </select>
+                </div>
+                <div id="applicationsList" class="application-list">
+                    <div class="empty-state">
+                        <p>No applications recorded yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Records -->
+            <section id="records" class="section">
+                <div class="section-header">
+                    <h2>All Records</h2>
+                    <select id="recordsFilter" class="filter-select">
+                        <option value="all">All Records</option>
+                        <option value="applications">Applications Only</option>
+                        <option value="farms">Farms Only</option>
+                        <option value="crops">Crops Only</option>
+                    </select>
+                </div>
+                <div id="recordsList" class="records-list">
+                    <div class="empty-state">
+                        <p>No records found.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History -->
+            <section id="history" class="section">
+                <div class="section-header">
+                    <h2>History</h2>
+                    <select id="yearFilter" class="filter-select">
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                        <option value="2023">2023</option>
+                        <option value="all">All Years</option>
+                    </select>
+                </div>
+                <div id="historyList" class="application-list">
+                    <div class="empty-state">
+                        <p>No historical data found.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" data-section="dashboard">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Dashboard</span>
+            </button>
+            <button class="nav-btn" data-section="applications">
+                <span class="nav-icon">🌱</span>
+                <span class="nav-label">Applications</span>
+            </button>
+            <button class="nav-btn" data-section="records">
+                <span class="nav-icon">📋</span>
+                <span class="nav-label">Records</span>
+            </button>
+            <button class="nav-btn" data-section="history">
+                <span class="nav-icon">📈</span>
+                <span class="nav-label">History</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Menu Modal -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="add-options">
+                <button class="option-btn" data-type="farm">
+                    <span class="option-icon">🏡</span>
+                    <span class="option-text">Add Farm</span>
+                </button>
+                <button class="option-btn" data-type="crop">
+                    <span class="option-icon">🌾</span>
+                    <span class="option-text">Add Crop</span>
+                </button>
+                <button class="option-btn" data-type="application">
+                    <span class="option-icon">🌱</span>
+                    <span class="option-text">Add Application</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Farm Form Modal -->
+    <div id="farmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Farm</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="farmForm" class="form">
+                <div class="form-group">
+                    <label>Farm Name *</label>
+                    <input type="text" id="farmName" required placeholder="Enter farm name">
+                </div>
+                <div class="form-group">
+                    <label>Location *</label>
+                    <input type="text" id="farmLocation" required placeholder="Enter location">
+                </div>
+                <div class="form-group">
+                    <label>Area (acres) *</label>
+                    <input type="number" id="farmArea" required step="0.1" min="0.1" placeholder="0.0">
+                </div>
+                <div class="form-group">
+                    <label>Soil Type</label>
+                    <select id="farmSoilType">
+                        <option value="">Select soil type</option>
+                        <option value="clay">Clay</option>
+                        <option value="loam">Loam</option>
+                        <option value="sandy">Sandy</option>
+                        <option value="silt">Silt</option>
+                        <option value="mixed">Mixed</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Farm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Crop Form Modal -->
+    <div id="cropModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Crop</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="cropForm" class="form">
+                <div class="form-group">
+                    <label>Farm *</label>
+                    <select id="cropFarm" required>
+                        <option value="">Select farm</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Crop Name *</label>
+                    <input type="text" id="cropName" required placeholder="e.g., Wheat, Rice, Tomato">
+                </div>
+                <div class="form-group">
+                    <label>Variety</label>
+                    <input type="text" id="cropVariety" placeholder="e.g., Basmati, Red Cherry">
+                </div>
+                <div class="form-group">
+                    <label>Planting Date *</label>
+                    <input type="date" id="cropPlantingDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Expected Harvest</label>
+                    <input type="date" id="cropHarvestDate">
+                </div>
+                <div class="form-group">
+                    <label>Area (acres) *</label>
+                    <input type="number" id="cropArea" required step="0.1" min="0.1" placeholder="0.0">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Crop</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Form Modal -->
+    <div id="applicationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Application</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="applicationForm" class="form">
+                <div class="form-group">
+                    <label>Farm *</label>
+                    <select id="applicationFarm" required>
+                        <option value="">Select farm</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Crop *</label>
+                    <select id="applicationCrop" required>
+                        <option value="">Select crop</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Application Type *</label>
+                    <select id="applicationType" required>
+                        <option value="">Select type</option>
+                        <option value="fertilizer">Fertilizer</option>
+                        <option value="pesticide">Pesticide</option>
+                        <option value="herbicide">Herbicide</option>
+                        <option value="fungicide">Fungicide</option>
+                        <option value="irrigation">Irrigation</option>
+                        <option value="pruning">Pruning</option>
+                        <option value="harvesting">Harvesting</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Product/Method *</label>
+                    <input type="text" id="applicationProduct" required placeholder="e.g., NPK Fertilizer, Manual Weeding">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="applicationQuantity" step="0.1" placeholder="0.0">
+                    </div>
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <select id="applicationUnit">
+                            <option value="">Select unit</option>
+                            <option value="kg">Kg</option>
+                            <option value="liters">Liters</option>
+                            <option value="bags">Bags</option>
+                            <option value="hours">Hours</option>
+                            <option value="pieces">Pieces</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Application Date *</label>
+                    <input type="date" id="applicationDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Photos (Max 4, auto-compressed to 100KB each) 📸</label>
+                    <input type="file" id="applicationImages" multiple accept="image/*" class="file-input">
+                    <div id="imagePreview" class="image-preview"></div>
+                    <div id="compressionStatus" class="compression-status"></div>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="applicationNotes" rows="3" placeholder="Additional notes about this application..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Details Modal -->
+    <div id="applicationDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Application Details</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div id="applicationDetails" class="application-details">
+                <!-- Application details will be loaded here -->
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-danger" id="deleteApplicationBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Processing...</p>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div id="messageContainer" class="message-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
